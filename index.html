@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ssa للأكل البيتي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #09090b;
+            color: #fafafa;
+            min-height: 100vh;
+        }
+        .card {
+            background: #141417;
+            border: 1px solid #27272a;
+        }
+        .gold-btn {
+            background: linear-gradient(135deg, #f59e0b, #ea580c);
+            color: #09090b;
+            font-weight: 800;
+        }
+        .gold-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body class="pb-12">
+
+    <!-- إشعار -->
+    <div id="toast" class="fixed bottom-4 left-4 right-4 sm:right-auto sm:w-80 z-50 hidden bg-zinc-900 border border-amber-500 text-amber-300 px-4 py-3 rounded-2xl text-xs font-bold shadow-2xl text-center"></div>
+
+    <!-- الهيدر -->
+    <header class="sticky top-0 z-40 bg-zinc-950/90 backdrop-blur-md border-b border-zinc-800">
+        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl gold-btn flex items-center justify-center text-base">
+                    <i class="fa-solid fa-utensils"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-base sm:text-lg font-black text-white">Ssa للأكل البيتي</h1>
+                        <span id="dbBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-zinc-800 text-amber-400 font-bold">جاري الاتصال...</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="openCart()" class="relative bg-zinc-900 border border-zinc-700 text-white px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                    <i class="fa-solid fa-bag-shopping text-amber-400"></i>
+                    <span>السلة</span>
+                    <span id="cartBadge" class="bg-amber-500 text-zinc-950 font-black text-[10px] px-1.5 rounded-full">0</span>
+                </button>
+
+                <button onclick="openPassModal()" class="bg-zinc-900 border border-amber-500/40 text-amber-300 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                    <i class="fa-solid fa-lock"></i>
+                    <span>المدير</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="max-w-6xl mx-auto px-4 pt-6 space-y-6">
+
+        <!-- كارت الترحيب ورقم التواصل -->
+        <section class="card rounded-3xl p-5 sm:p-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+                <span class="text-xs font-bold text-amber-400">مطبخ Ssa للأكل البيتي</span>
+                <h2 class="text-xl sm:text-2xl font-black text-white">أكل بيتي طازج يومياً — اختار وجبتك وشوف مكوناتها</h2>
+                <p class="text-xs text-zinc-400">كل أكلة مكتوب فيها معمولة من إيه بالظبط وسعرها وتقدر تطلبها فوراً.</p>
+            </div>
+
+            <div id="publicPhoneBox" class="w-full sm:w-auto shrink-0"></div>
+        </section>
+
+        <!-- البحث والتصنيفات -->
+        <section class="flex flex-col sm:flex-row gap-3 justify-between">
+            <div id="catBar" class="flex items-center gap-2 overflow-x-auto pb-1 text-xs"></div>
+            <input type="text" id="searchBox" oninput="renderMenu()" placeholder="ابحث عن أكلة أو مكون..." class="w-full sm:w-64 bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
+        </section>
+
+        <!-- المنيو -->
+        <section>
+            <div id="emptyBox" class="card rounded-3xl py-14 px-5 text-center space-y-2">
+                <i class="fa-solid fa-bowl-food text-3xl text-amber-400"></i>
+                <h3 class="text-base font-black text-white">المنيو فاضي حالياً</h3>
+                <p class="text-xs text-zinc-400">ادخل على زر <b>المدير</b> فوق وصوّر الأكلات وحط السعر والمكونات ورقم التواصل.</p>
+            </div>
+            <div id="menuList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </section>
+    </main>
+
+    <!-- نافذة السلة -->
+    <div id="cartModal" class="fixed inset-0 z-50 bg-black/80 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="card w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+                <h3 class="text-base font-black text-white">سلة طلباتك</h3>
+                <button onclick="closeCart()" class="text-zinc-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+
+            <div id="cartList" class="space-y-2.5"></div>
+
+            <div class="border-t border-zinc-800 pt-3 space-y-2.5">
+                <div class="flex justify-between text-sm font-black">
+                    <span>الإجمالي:</span>
+                    <span id="cartTotalText" class="text-amber-400">0 ج.م</span>
+                </div>
+                <input type="text" id="custName" placeholder="اسمك" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+                <input type="tel" id="custPhone" placeholder="رقم تليفونك" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+                <input type="text" id="custAddr" placeholder="عنوان التوصيل" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+
+                <button id="orderSubmitBtn" onclick="placeOrder()" class="w-full gold-btn py-2.5 rounded-xl text-xs">تأكيد وإرسال الطلب</button>
+                <button id="waOrderBtn" onclick="orderViaWhatsApp()" class="hidden w-full bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-2">
+                    <i class="fa-brands fa-whatsapp text-base"></i> إرسال الطلب على واتساب
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة باسوورد المدير -->
+    <div id="passModal" class="fixed inset-0 z-50 bg-black/85 hidden flex items-center justify-center p-4">
+        <div class="card w-full max-w-xs rounded-3xl p-6 space-y-4 text-center relative">
+            <button onclick="closePassModal()" class="absolute top-4 left-4 text-zinc-400"><i class="fa-solid fa-xmark"></i></button>
+            <h3 class="text-base font-black text-white">دخول لوحة المدير</h3>
+            <form onsubmit="checkAdminPass(event)" class="space-y-3">
+                <input type="password" id="passField" required placeholder="اكتب الباسوورد" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2.5 text-xs text-center text-white">
+                <p id="passWrong" class="hidden text-xs text-rose-400 font-bold">الباسوورد غلط</p>
+                <button type="submit" class="w-full gold-btn py-2.5 rounded-xl text-xs">دخول</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- لوحة المدير -->
+    <div id="adminModal" class="fixed inset-0 z-50 bg-zinc-950 overflow-y-auto hidden p-4">
+        <div class="max-w-4xl mx-auto space-y-5 pb-10">
+            <div class="card rounded-2xl p-4 flex items-center justify-between">
+                <div>
+                    <h2 class="text-base font-black text-white">لوحة تحكم المدير — Ssa</h2>
+                    <p class="text-[11px] text-amber-400">كل تعديل بيتحفظ في الداتابيز ويظهر على كل الأجهزة</p>
+                </div>
+                <button onclick="closeAdminModal()" class="bg-zinc-800 text-white px-4 py-2 rounded-xl text-xs font-bold">إغلاق</button>
+            </div>
+
+            <!-- رقم التواصل -->
+            <div class="card rounded-3xl p-5 space-y-3">
+                <h3 class="text-sm font-black text-amber-400">رقم التواصل (يظهر لكل الزبائن)</h3>
+                <form onsubmit="updatePhone(event)" class="flex flex-col sm:flex-row gap-2.5">
+                    <input type="tel" id="adminPhoneInput" placeholder="مثال: 01012345678" class="flex-1 bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs text-white">
+                    <button type="submit" id="btnSavePhone" class="gold-btn px-5 py-2.5 rounded-xl text-xs">حفظ ونشر الرقم</button>
+                </form>
+            </div>
+
+            <!-- إضافة أكلة -->
+            <div class="card rounded-3xl p-5 space-y-3">
+                <h3 class="text-sm font-black text-white">إضافة أكلة جديدة</h3>
+                <form onsubmit="createDish(event)" class="space-y-3">
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="bg-amber-500/15 border border-amber-500/40 text-amber-300 py-2.5 rounded-xl text-xs font-bold text-center cursor-pointer">
+                            <i class="fa-solid fa-camera"></i> تصوير بالكاميرا
+                            <input type="file" accept="image/*" capture="environment" onchange="onPickImage(event)" class="hidden">
+                        </label>
+                        <label class="bg-zinc-900 border border-zinc-700 text-zinc-200 py-2.5 rounded-xl text-xs font-bold text-center cursor-pointer">
+                            <i class="fa-solid fa-image"></i> من الاستوديو
+                            <input type="file" accept="image/*" onchange="onPickImage(event)" class="hidden">
+                        </label>
+                    </div>
+                    <img id="previewPhoto" class="hidden w-full h-40 object-cover rounded-2xl border border-zinc-700">
+
+                    <input type="text" id="inName" required placeholder="اسم الأكلة (مثال: مكرونة بشاميل)" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs text-white">
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="number" id="inPrice" required min="1" step="0.5" placeholder="السعر بالجنيه" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs text-white">
+                        <select id="inCat" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs text-white">
+                            <option value="وجبات رئيسية">وجبات رئيسية</option>
+                            <option value="طواجن">طواجن</option>
+                            <option value="مشويات">مشويات</option>
+                            <option value="محاشي">محاشي</option>
+                            <option value="مخبوزات">مخبوزات</option>
+                            <option value="حلويات">حلويات</option>
+                        </select>
+                    </div>
+
+                    <textarea id="inIng" rows="3" required placeholder="معمولة من إيه؟ (اكتب المكونات هنا)" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs text-white"></textarea>
+
+                    <button type="submit" id="btnAddDish" class="w-full gold-btn py-3 rounded-xl text-xs">حفظ ونشر الأكلة</button>
+                </form>
+            </div>
+
+            <!-- الأكلات المنشورة -->
+            <div class="card rounded-3xl p-5 space-y-3">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-sm font-black text-white">الأكلات المنشورة (<span id="countDishes">0</span>)</h3>
+                    <button onclick="loadDB(true)" class="text-xs text-amber-400 underline">تحديث</button>
+                </div>
+                <div id="adminDishList" class="space-y-2"></div>
+            </div>
+
+            <!-- الطلبات -->
+            <div class="card rounded-3xl p-5 space-y-3">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-sm font-black text-white">طلبات الزبائن (<span id="countOrders">0</span>)</h3>
+                    <button onclick="wipeOrders()" class="text-xs text-rose-400 underline">مسح الكل</button>
+                </div>
+                <div id="adminOrderList" class="space-y-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const DB_URL = "https://api.npoint.io/c4314966e64969ca05c5";
+        const ADMIN_PASSWORD = "ssa2611";
+        const CATS = ["الكل", "وجبات رئيسية", "طواجن", "مشويات", "محاشي", "مخبوزات", "حلويات"];
+
+        let state = { contactPhone: "", dishes: [], orders: [] };
+        let cart = [];
+        let activeCat = "الكل";
+        let tempImg = "";
+        let busySaving = false;
+
+        function toast(msg) {
+            const el = document.getElementById("toast");
+            el.textContent = msg;
+            el.classList.remove("hidden");
+            clearTimeout(el._t);
+            el._t = setTimeout(() => el.classList.add("hidden"), 3000);
+        }
+
+        function esc(s) {
+            return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+        }
+
+        function setBadge(txt, ok) {
+            const b = document.getElementById("dbBadge");
+            b.textContent = txt;
+            b.className = ok
+                ? "text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-bold"
+                : "text-[10px] px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 font-bold";
+        }
+
+        async function saveDB() {
+            busySaving = true;
+            try {
+                const res = await fetch(DB_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(state)
+                });
+                if (!res.ok) throw new Error("HTTP " + res.status);
+                setBadge("متصل • محفوظ", true);
+            } finally {
+                busySaving = false;
+            }
+        }
+
+        async function loadDB(notify = false) {
+            if (busySaving) return;
+            try {
+                const res = await fetch(DB_URL + "?v=" + Date.now());
+                if (!res.ok) throw new Error("HTTP " + res.status);
+                const data = await res.json();
+                if (busySaving) return;
+                state.contactPhone = data?.contactPhone || "";
+                state.dishes = Array.isArray(data?.dishes) ? data.dishes : [];
+                state.orders = Array.isArray(data?.orders) ? data.orders : [];
+                setBadge("متصل أونلاين", true);
+                renderAll();
+                if (notify) toast("تم تحديث البيانات");
+            } catch (e) {
+                setBadge("غير متصل", false);
+            }
+        }
+
+        setInterval(() => loadDB(false), 5000);
+
+        function renderAll() {
+            renderPhone();
+            renderMenu();
+            renderAdmin();
+        }
+
+        function renderPhone() {
+            const box = document.getElementById("publicPhoneBox");
+            const waBtn = document.getElementById("waOrderBtn");
+            const adminIn = document.getElementById("adminPhoneInput");
+
+            if (adminIn && document.activeElement !== adminIn) {
+                adminIn.value = state.contactPhone;
+            }
+
+            if (!state.contactPhone) {
+                box.innerHTML = `<div class="bg-zinc-900 border border-zinc-800 rounded-2xl px-4 py-3 text-xs text-zinc-400">رقم التواصل: لم يُضف بعد</div>`;
+                waBtn.classList.add("hidden");
+                return;
+            }
+
+            const digits = state.contactPhone.replace(/[^\d]/g, "");
+            const wa = digits.startsWith("0") ? "2" + digits : digits;
+
+            box.innerHTML = `
+                <div class="bg-zinc-900 border border-amber-500/30 rounded-2xl p-3.5 space-y-2">
+                    <div class="text-[11px] text-zinc-400">رقم التواصل والطلب:</div>
+                    <div class="text-base font-black text-amber-400" dir="ltr">${esc(state.contactPhone)}</div>
+                    <div class="flex gap-2">
+                        <a href="tel:${esc(state.contactPhone)}" class="flex-1 bg-zinc-800 text-white py-1.5 px-3 rounded-xl text-xs font-bold text-center">اتصال</a>
+                        <a href="https://wa.me/${wa}" target="_blank" class="flex-1 bg-emerald-600 text-white py-1.5 px-3 rounded-xl text-xs font-bold text-center">واتساب</a>
+                    </div>
+                </div>
+            `;
+            waBtn.classList.remove("hidden");
+        }
+
+        function renderCats() {
+            document.getElementById("catBar").innerHTML = CATS.map(c => `
+                <button onclick="pickCat('${c}')" class="px-3 py-1.5 rounded-xl font-bold shrink-0 ${activeCat === c ? 'gold-btn' : 'bg-zinc-900 text-zinc-300 border border-zinc-800'}">${esc(c)}</button>
+            `).join("");
+        }
+
+        function pickCat(c) {
+            activeCat = c;
+            renderCats();
+            renderMenu();
+        }
+
+        function renderMenu() {
+            const q = document.getElementById("searchBox").value.trim().toLowerCase();
+            const list = state.dishes.filter(d => {
+                if (activeCat !== "الكل" && d.category !== activeCat) return false;
+                if (q && !`${d.name} ${d.ingredients}`.toLowerCase().includes(q)) return false;
+                return true;
+            });
+
+            const empty = document.getElementById("emptyBox");
+            const grid = document.getElementById("menuList");
+
+            if (!list.length) {
+                empty.classList.remove("hidden");
+                grid.innerHTML = "";
+                return;
+            }
+
+            empty.classList.add("hidden");
+            grid.innerHTML = list.map(d => `
+                <div class="card rounded-3xl overflow-hidden flex flex-col justify-between">
+                    <div>
+                        <div class="relative h-48 bg-zinc-900">
+                            ${d.image ? `<img src="${d.image}" class="w-full h-full object-cover">` : `<div class="w-full h-full flex items-center justify-center text-zinc-600 text-3xl"><i class="fa-solid fa-utensils"></i></div>`}
+                            <span class="absolute top-3 right-3 bg-zinc-950/85 text-amber-300 text-[11px] font-bold px-2.5 py-1 rounded-full">${esc(d.category)}</span>
+                            <span class="absolute bottom-3 left-3 gold-btn text-xs px-3 py-1 rounded-xl">${Number(d.price)} ج.م</span>
+                        </div>
+                        <div class="p-4 space-y-2">
+                            <h3 class="text-base font-black text-white">${esc(d.name)}</h3>
+                            <div class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-2.5">
+                                <span class="text-[11px] text-amber-400 font-bold block">معمولة من إيه:</span>
+                                <p class="text-xs text-zinc-300">${esc(d.ingredients)}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="px-4 pb-4">
+                        <button onclick="addCart('${d.id}')" class="w-full gold-btn py-2.5 rounded-xl text-xs">أضف للسلة</button>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        // السلة
+        function addCart(id) {
+            const d = state.dishes.find(x => x.id === id);
+            if (!d) return;
+            const ex = cart.find(x => x.id === id);
+            if (ex) ex.qty++;
+            else cart.push({ id: d.id, name: d.name, price: Number(d.price), qty: 1 });
+            updateCartUI();
+            toast("تمت الإضافة للسلة");
+        }
+
+        function stepCart(id, delta) {
+            const i = cart.findIndex(x => x.id === id);
+            if (i === -1) return;
+            cart[i].qty += delta;
+            if (cart[i].qty <= 0) cart.splice(i, 1);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const qty = cart.reduce((s, x) => s + x.qty, 0);
+            const sum = cart.reduce((s, x) => s + x.price * x.qty, 0);
+            document.getElementById("cartBadge").textContent = String(qty);
+            document.getElementById("cartTotalText").textContent = sum + " ج.م";
+
+            const el = document.getElementById("cartList");
+            if (!cart.length) {
+                el.innerHTML = `<p class="text-xs text-zinc-400 text-center py-6">السلة فاضية</p>`;
+                return;
+            }
+            el.innerHTML = cart.map(x => `
+                <div class="bg-zinc-900 rounded-2xl p-3 flex items-center justify-between">
+                    <div>
+                        <div class="text-xs font-bold text-white">${esc(x.name)}</div>
+                        <div class="text-[11px] text-amber-400">${x.price * x.qty} ج.م</div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="stepCart('${x.id}',-1)" class="w-7 h-7 bg-zinc-800 rounded-lg font-bold">-</button>
+                        <span class="text-xs font-bold">${x.qty}</span>
+                        <button onclick="stepCart('${x.id}',1)" class="w-7 h-7 bg-zinc-800 rounded-lg font-bold">+</button>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function openCart() { document.getElementById("cartModal").classList.remove("hidden"); }
+        function closeCart() { document.getElementById("cartModal").classList.add("hidden"); }
+
+        async function placeOrder() {
+            if (!cart.length) return toast("السلة فاضية");
+            const name = document.getElementById("custName").value.trim();
+            const phone = document.getElementById("custPhone").value.trim();
+            const addr = document.getElementById("custAddr").value.trim();
+            if (!name || !phone || !addr) return toast("اكتب الاسم والرقم والعنوان");
+
+            const btn = document.getElementById("orderSubmitBtn");
+            btn.disabled = true;
+            const total = cart.reduce((s, x) => s + x.price * x.qty, 0);
+            state.orders.unshift({
+                id: "ord-" + Date.now(),
+                name, phone, addr, total,
+                items: [...cart],
+                time: new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })
+            });
+
+            try {
+                await saveDB();
+                cart = [];
+                updateCartUI();
+                closeCart();
+                renderAdmin();
+                toast("تم إرسال طلبك بنجاح");
+            } catch {
+                state.orders.shift();
+                toast("فشل إرسال الطلب، تأكد من النت");
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function orderViaWhatsApp() {
+            if (!cart.length || !state.contactPhone) return;
+            const name = document.getElementById("custName").value.trim() || "زبون";
+            const addr = document.getElementById("custAddr").value.trim() || "غير محدد";
+            const lines = cart.map(x => `- ${x.name} × ${x.qty} (${x.price * x.qty} ج.م)`).join("\n");
+            const total = cart.reduce((s, x) => s + x.price * x.qty, 0);
+            const digits = state.contactPhone.replace(/[^\d]/g, "");
+            const wa = digits.startsWith("0") ? "2" + digits : digits;
+            const msg = `طلب جديد من Ssa:\nالاسم: ${name}\nالعنوان: ${addr}\n\n${lines}\n\nالإجمالي: ${total} ج.م`;
+            window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`, "_blank");
+        }
+
+        // المدير
+        function openPassModal() {
+            document.getElementById("passWrong").classList.add("hidden");
+            document.getElementById("passField").value = "";
+            document.getElementById("passModal").classList.remove("hidden");
+        }
+        function closePassModal() { document.getElementById("passModal").classList.add("hidden"); }
+
+        function checkAdminPass(e) {
+            e.preventDefault();
+            if (document.getElementById("passField").value.trim() !== ADMIN_PASSWORD) {
+                document.getElementById("passWrong").classList.remove("hidden");
+                return;
+            }
+            closePassModal();
+            renderAll();
+            document.getElementById("adminModal").classList.remove("hidden");
+        }
+        function closeAdminModal() { document.getElementById("adminModal").classList.add("hidden"); }
+
+        async function updatePhone(e) {
+            e.preventDefault();
+            const btn = document.getElementById("btnSavePhone");
+            btn.disabled = true;
+            btn.textContent = "جاري الحفظ...";
+            const old = state.contactPhone;
+            state.contactPhone = document.getElementById("adminPhoneInput").value.trim();
+            try {
+                await saveDB();
+                renderPhone();
+                toast("تم حفظ الرقم ونشره على كل التليفونات");
+            } catch {
+                state.contactPhone = old;
+                toast("خطأ في الاتصال، جرب تاني");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "حفظ ونشر الرقم";
+            }
+        }
+
+        function onPickImage(e) {
+            const f = e.target.files?.[0];
+            if (!f) return;
+            const r = new FileReader();
+            r.onload = ev => {
+                const img = new Image();
+                img.onload = () => {
+                    const maxW = 320;
+                    const scale = Math.min(1, maxW / img.width);
+                    const c = document.createElement("canvas");
+                    c.width = Math.round(img.width * scale);
+                    c.height = Math.round(img.height * scale);
+                    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+                    tempImg = c.toDataURL("image/jpeg", 0.55);
+                    const prev = document.getElementById("previewPhoto");
+                    prev.src = tempImg;
+                    prev.classList.remove("hidden");
+                };
+                img.src = ev.target.result;
+            };
+            r.readAsDataURL(f);
+        }
+
+        async function createDish(e) {
+            e.preventDefault();
+            const btn = document.getElementById("btnAddDish");
+            btn.disabled = true;
+            btn.textContent = "جاري النشر...";
+
+            const dish = {
+                id: "d-" + Date.now(),
+                name: document.getElementById("inName").value.trim(),
+                price: Number(document.getElementById("inPrice").value),
+                category: document.getElementById("inCat").value,
+                ingredients: document.getElementById("inIng").value.trim(),
+                image: tempImg
+            };
+
+            state.dishes.unshift(dish);
+            try {
+                await saveDB();
+                e.target.reset();
+                tempImg = "";
+                document.getElementById("previewPhoto").classList.add("hidden");
+                renderAll();
+                toast("تم نشر الأكلة بنجاح على كل الأجهزة!");
+            } catch {
+                state.dishes.shift();
+                toast("فشل النشر، تأكد من الإنترنت");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "حفظ ونشر الأكلة";
+            }
+        }
+
+        async function removeDish(id) {
+            const backup = [...state.dishes];
+            state.dishes = state.dishes.filter(x => x.id !== id);
+            try {
+                await saveDB();
+                renderAll();
+                toast("تم حذف الأكلة");
+            } catch {
+                state.dishes = backup;
+                toast("فشل الحذف");
+            }
+        }
+
+        async function wipeOrders() {
+            const backup = [...state.orders];
+            state.orders = [];
+            try {
+                await saveDB();
+                renderAdmin();
+                toast("تم مسح الطلبات");
+            } catch {
+                state.orders = backup;
+                toast("فشل المسح");
+            }
+        }
+
+        function renderAdmin() {
+            document.getElementById("countDishes").textContent = String(state.dishes.length);
+            document.getElementById("countOrders").textContent = String(state.orders.length);
+
+            document.getElementById("adminDishList").innerHTML = state.dishes.length
+                ? state.dishes.map(d => `
+                    <div class="bg-zinc-900 rounded-2xl p-3 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            ${d.image ? `<img src="${d.image}" class="w-11 h-11 rounded-xl object-cover shrink-0">` : `<div class="w-11 h-11 rounded-xl bg-zinc-800 flex items-center justify-center shrink-0"><i class="fa-solid fa-utensils text-zinc-500"></i></div>`}
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold text-white truncate">${esc(d.name)} - <span class="text-amber-400">${d.price} ج.م</span></div>
+                                <div class="text-[11px] text-zinc-400 truncate">${esc(d.ingredients)}</div>
+                            </div>
+                        </div>
+                        <button onclick="removeDish('${d.id}')" class="text-rose-400 px-2"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                `).join("")
+                : `<p class="text-xs text-zinc-400">مفيش أكلات منشورة لسه</p>`;
+
+            document.getElementById("adminOrderList").innerHTML = state.orders.length
+                ? state.orders.map(o => `
+                    <div class="bg-zinc-900 rounded-2xl p-3 text-xs space-y-1">
+                        <div class="flex justify-between font-bold text-white">
+                            <span>${esc(o.name)} (${esc(o.phone)})</span>
+                            <span class="text-amber-400">${o.total} ج.م</span>
+                        </div>
+                        <div class="text-[11px] text-zinc-400">${esc(o.addr)} • ${esc(o.time)}</div>
+                        <div class="text-[11px] text-emerald-300">${(o.items||[]).map(i => `${esc(i.name)} × ${i.qty}`).join(" | ")}</div>
+                    </div>
+                `).join("")
+                : `<p class="text-xs text-zinc-400">مفيش طلبات حالياً</p>`;
+        }
+
+        renderCats();
+        updateCartUI();
+        loadDB(false);
+    </script>
+</body>
+</html>
